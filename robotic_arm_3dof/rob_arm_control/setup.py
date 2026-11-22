@@ -24,6 +24,8 @@ setup(
     },
     entry_points={
         'console_scripts': [
+            "arm_controller = rob_arm_control.arm_controller:main",
+            "safety_monitor = rob_arm_control.safety_monitor:main",
         ],
     },
 )
