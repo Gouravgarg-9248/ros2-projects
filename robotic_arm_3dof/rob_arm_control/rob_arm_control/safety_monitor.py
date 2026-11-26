@@ -22,19 +22,19 @@ class Subscriber(Node):
         self.joint_sub = self.create_subscription(JointState, "/joint_states", self.joint_func , 10)
 
     
-    def temp_func(self, msg):
+    def temp_func(self, msg:Float32):
             self.get_logger().info(f"motor temp = {msg.data}")
             if float(msg.data) > 45.0:
                  self.get_logger().warn(f"warning: Motor Overheating")
 
-    def joint_func(self, msg):
+    def joint_func(self, msg:JointState):
             
             self.get_logger().info(f"joint names = {msg.name}")
             self.get_logger().info(f"joint angles = {msg.position}")
 
-            for name, angle in zip(msg.name, msg.position):
-                if abs(angle) > 0.85:
-                    self.get_logger().warn(f"Warning: {name} exceeded safe angle limit ({angle:.2f} rad)!")
+            for i in range(len(msg.position)):
+                if abs(msg.position[i]) > 0.85:
+                    self.get_logger().warn(f"Warning: {msg.name} exceeded safe angle limit ({msg.position[i]:.2f} rad)!")
 
 
 #************************************************************

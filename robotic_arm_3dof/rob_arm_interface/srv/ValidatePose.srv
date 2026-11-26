@@ -1,0 +1,5 @@
+float64[] target_angles
+string pose_name
+---
+bool is_valid
+string message
