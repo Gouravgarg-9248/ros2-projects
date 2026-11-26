@@ -2,8 +2,6 @@
 
 
 
-import sys
-
 from rob_arm_interface.srv import ValidatePose
 
 import rclpy
@@ -22,9 +20,15 @@ class ClientNode(Node):
 
         self.request = ValidatePose.Request()
 
-    def send_pose_request(self, pose_name = "pose", angle1 = 0.0, angle2 = 0.0, angle3 = 0.0):
-        self.request.pose_name = pose_name
-        self.request.target_angles = [angle1, angle2, angle3]
+    def send_pose_request(self):
+        self.request.pose_name = input("Enter name of pose: ") 
+
+        angles = []
+        angle_values = input("Enter 3 joint angles (space-separated): ")
+        for x in angle_values.split():
+            angles.append(float(x))
+
+        self.request.target_angles = angles
 
         return self.client.call_async(self.request)
 
@@ -36,13 +40,15 @@ def main(args = None):
 
     node = ClientNode()
 
-    future = node.send_pose_request(sys.argv[1], float(sys.argv[2]), float(sys.argv[3]), float(sys.argv[4]))
+    future = node.send_pose_request()
 
     rclpy.spin_until_future_complete(node, future)
 
+    print("Requesting to server...")
+
     response = future.result()
 
-    print(f"response : {response.message}")
+    print(f"Server response : {response.message}")
 
     node.destroy_node()
 

@@ -11,9 +11,14 @@ class ServiceNode(Node):
 
     def __init__(self):
         super().__init__('pose_validator')
-        self.server = self.create_service(ValidatePose, '/validate_target_pose', self.function)        
+
+        print("Server Started...")
+
+        self.service = self.create_service(ValidatePose, '/validate_target_pose', self.function)        
 
     def function(self, request:ValidatePose.Request, response:ValidatePose.Response):
+
+        print(f"Client request received. Angles = {request.target_angles}")
 
         # Check1 - checking 3 joints angle:
         if not len(request.target_angles) == 3:
