@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 
 
+# Server
+
 from rob_arm_interface.srv import ValidatePose
 
 import rclpy
@@ -18,7 +20,7 @@ class ServiceNode(Node):
 
     def function(self, request:ValidatePose.Request, response:ValidatePose.Response):
 
-        print(f"Client request received. Angles = {request.target_angles}")
+        self.get_logger().info(f"Client request received. Angles = {request.target_angles}")
 
         # Check1 - checking 3 joints angle:
         if not len(request.target_angles) == 3:
@@ -30,7 +32,7 @@ class ServiceNode(Node):
             for i in range(len(request.target_angles)):
                 if abs(request.target_angles[i]) >= 2.0:
                     response.is_valid = False
-                    response.message = f"Rejected: Joint angle {request.target_angles[i]} exceeds safe limit (-2.0 to 2.0 rad)"
+                    response.message = f"Rejected: Joint{i+1} angle {request.target_angles[i]} exceeds safe limit (-2.0 to 2.0 rad)"
                     break
 
                 else:

@@ -15,6 +15,7 @@ find_package(rosidl_default_generators REQUIRED)
 # Generate Python and C++ code from our .srv file:
 rosidl_generate_interfaces(${PROJECT_NAME}
   "srv/ValidatePose.srv"
+  "action/MoveArm.action"
 )
 
 if(BUILD_TESTING)

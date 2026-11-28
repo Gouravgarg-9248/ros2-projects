@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 
+# Client
 
 from rob_arm_interface.srv import ValidatePose
 
@@ -26,9 +27,14 @@ class ClientNode(Node):
         angles = []
         angle_values = input("Enter 3 joint angles (space-separated): ")
         for x in angle_values.split():
-            angles.append(float(x))
+            try: 
+                angles.append(float(x))
+            except ValueError:
+                print("ValueError...")
 
         self.request.target_angles = angles
+
+        print("Requesting to server...")
 
         return self.client.call_async(self.request)
 
@@ -43,8 +49,6 @@ def main(args = None):
     future = node.send_pose_request()
 
     rclpy.spin_until_future_complete(node, future)
-
-    print("Requesting to server...")
 
     response = future.result()
 

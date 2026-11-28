@@ -1,0 +1,11 @@
+# Goal
+float64[] target_angles
+string gripper_command
+---
+# Result
+bool success
+string final_message
+---
+# Feedback
+float32 progress_percent
+float64[] current_angles
