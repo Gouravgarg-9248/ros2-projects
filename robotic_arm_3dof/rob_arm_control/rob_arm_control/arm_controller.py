@@ -36,13 +36,14 @@ class Publisher(Node):
 
         # Timer:---------------------------------------------
 
-        self.timer = self.create_timer(1, self.timer_callback)
+        self.timer = self.create_timer(0.5, self.timer_callback)
 
         # Action Server:-------------------------------------
 
         self.target_angles = [0.0 ,0.0, 0.0]
         self.is_moving = False
         self.active_goal = None
+        self.initial_gap = 0.0
 
         self.action_server = ActionServer(self, MoveArm, "/move_arm_to_pose", self.action_callback)
 
@@ -64,23 +65,55 @@ class Publisher(Node):
 
         joint_msg = JointState()
         joint_msg.name = self.joint_names
-        joint_msg.position = self.current_angles
-
-        joint_msg.header.stamp = self.get_clock().now().to_msg()
-
-        self.get_logger().info(f"current angles = {self.current_angles}")
+        
+        feedback = MoveArm.Feedback()
 
         if self.is_moving:
             for i in range(3):
-                pass
+                diff = self.target_angles[i] - self.current_angles[i]
 
+                if abs(diff) > 0.2:
+                    if diff > 0:
+                        self.current_angles[i] += 0.2
+                    else:
+                        self.current_angles[i] -= 0.2
+
+                elif abs(diff) <= 0.2:
+                    self.current_angles[i] = self.target_angles[i]
+
+            if self.current_angles == self.target_angles:
+                self.is_moving = False
+
+            feedback.current_angles = list(self.current_angles)
+
+            remaining_gap = (
+                abs(self.target_angles[0] - self.current_angles[0]) +
+                abs(self.target_angles[1] - self.current_angles[1]) +
+                abs(self.target_angles[2] - self.current_angles[2])
+                )
+
+            if self.initial_gap == 0.0:
+                feedback.progress_percent = 100.0
+            else:
+                feedback.progress_percent = ((self.initial_gap - remaining_gap)/self.initial_gap) * 100.0
+
+            self.active_goal.publish_feedback(feedback)
+        
+        joint_msg.position = list(self.current_angles)
+        joint_msg.header.stamp = self.get_clock().now().to_msg()
+        self.get_logger().info(f"current angles = {self.current_angles}")
         self.joint_pub.publish(joint_msg)
 
     
     #=========================================================
 
     def action_callback(self, goal_handle):
-        target_angles = list(goal_handle.request.target_angles)
+        self.target_angles = list(goal_handle.request.target_angles)
+        self.initial_gap = (
+            abs(self.target_angles[0] - self.current_angles[0]) +
+            abs(self.target_angles[1] - self.current_angles[1]) +
+            abs(self.target_angles[2] - self.current_angles[2])
+            )
         self.active_goal = goal_handle
         self.is_moving = True
 
