@@ -44,6 +44,7 @@ class Publisher(Node):
         self.is_moving = False
         self.active_goal = None
         self.initial_gap = 0.0
+        self.gripper_state = "OPEN"
 
         self.action_server = ActionServer(self, MoveArm, "/move_arm_to_pose", self.action_callback)
 
@@ -120,11 +121,14 @@ class Publisher(Node):
         while self.is_moving:
             rclpy.spin_once(self, timeout_sec=0.1)
 
+        self.gripper_state = goal_handle.request.gripper_command
+        self.get_logger().info(f"Gripper action executed -> State is now: {self.gripper_state}")
+
         goal_handle.succeed()
 
         result = MoveArm.Result()
         result.success = True
-        result.final_message = "Target Reached!"
+        result.final_message = f"Reached target pose & Gripper is {self.gripper_state}"
 
         return result
 
